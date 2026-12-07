@@ -6,7 +6,7 @@
 <title>TeleDrive — your Telegram cloud</title>
 <meta name="description" content="TeleDrive turns your own Telegram account into personal cloud storage. Fully client-side: files live in your Saved Messages.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0d1319">
+<meta name="theme-color" content="#0a0e14">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,191 +15,393 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <style>
   :root{
-    --bg:#0d1319; --bg2:#131c26; --card:#18222f; --card2:#1e2a3a;
-    --text:#e8eef5; --muted:#8fa1b5; --line:#263445;
-    --accent:#2ea6ff; --accent2:#1d84d6; --danger:#ff5c5c; --ok:#3ecf6e;
-    --radius:14px;
+    --bg:#0a0e14; --bg2:#0e141d; --panel:#121926; --card:#141c29; --card2:#1a2436;
+    --hover:#1c2839; --text:#eaf1f8; --muted:#8fa1b7; --muted2:#67788e;
+    --line:#223048; --line2:#2b3c58;
+    --accent:#2ea6ff; --accent2:#1d84d6;
+    --grad:linear-gradient(135deg,#3db1ff 0%,#1d84d6 100%);
+    --danger:#ff6161; --ok:#3ecf6e; --amber:#ffc93c;
+    --warn-bg:#2c2210; --warn-line:#6e5518; --warn-text:#ffd97a;
+    --radius:16px;
+    --shadow:0 10px 32px rgba(0,0,0,.42);
+    --sidebar-w:268px;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
-  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;min-height:100vh}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;min-height:100vh;font-size:15px}
   .hidden{display:none !important}
-  button{font-family:inherit;cursor:pointer}
+  button{font-family:inherit;cursor:pointer;color:inherit}
   input,select{font-family:inherit}
-
-  /* ---------- setup / login ---------- */
-  .setup-wrap{max-width:430px;margin:0 auto;padding:28px 18px 48px}
-  .brand{display:flex;align-items:center;gap:12px;justify-content:center;margin:18px 0 6px}
-  .brand .logo{width:52px;height:52px;flex:0 0 52px}
-  .brand h1{font-size:26px;margin:0;font-weight:800;letter-spacing:.2px}
-  .brand h1 span{color:var(--accent)}
-  .tagline{text-align:center;color:var(--muted);margin:2px 0 22px;font-size:14px;line-height:1.5}
-  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 18px}
-  .panel h2{margin:0 0 6px;font-size:17px}
-  .panel p.hint{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 14px}
-  .panel p.hint a{color:var(--accent)}
-  label.flabel{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px;text-transform:uppercase;letter-spacing:.6px}
-  .field{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:12px 13px;font-size:16px;outline:none}
-  .field:focus{border-color:var(--accent)}
-  .btn{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 16px;font-size:15px}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-  .btn.primary:active{background:var(--accent2)}
-  .btn.block{width:100%;margin-top:18px;padding:13px}
-  .btn:disabled{opacity:.55}
-  .error{color:var(--danger);font-size:13.5px;line-height:1.5;margin-top:12px;min-height:18px;white-space:pre-wrap}
-  .privacy{margin-top:16px;font-size:12.5px;color:var(--muted);line-height:1.6;background:var(--bg2);border:1px dashed var(--line);border-radius:10px;padding:12px 13px}
-
-  /* ---------- main layout ---------- */
-  header.top{position:sticky;top:0;z-index:30;background:rgba(13,19,25,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-  .top-in{max-width:1020px;margin:0 auto;padding:10px 14px}
-  .top-row{display:flex;align-items:center;gap:10px}
-  .top-row .logo{width:32px;height:32px}
-  .appname{font-weight:800;font-size:18px}
-  .appname span{color:var(--accent)}
-  .spacer{flex:1}
-  .account{font-size:12.5px;color:var(--muted);text-align:right;line-height:1.35;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .totals{font-size:12.5px;color:var(--muted);margin-top:2px}
-  .controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-  .controls .search{flex:1;min-width:140px}
-  .controls .field{padding:9px 12px;font-size:14.5px}
-  .controls select.field{width:auto}
-  .icon-btn{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:7px 10px;font-size:15px;line-height:1}
-  .icon-btn.star.on{color:#ffc93c}
-  #refreshBtn.spinning{animation:spin 1s linear infinite}
+  .ic{flex:0 0 auto;display:inline-block;vertical-align:middle}
+  .spin{animation:spin 1s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#263650;border-radius:6px;border:2px solid var(--bg)}
+  ::-webkit-scrollbar-track{background:transparent}
 
-  .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 14px 2px;max-width:1020px;margin:0 auto;scrollbar-width:none}
+  .logo-tile{display:flex;align-items:center;justify-content:center;background:var(--grad);color:#fff;border-radius:12px;box-shadow:0 6px 18px rgba(29,132,214,.4)}
+  .logo-tile.s36{width:36px;height:36px;border-radius:10px}
+  .logo-tile.s52{width:52px;height:52px;border-radius:14px}
+
+  .btn{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 18px;font-size:15px;transition:background .18s,border-color .18s,transform .18s;display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none}
+  .btn:hover{background:var(--hover);border-color:var(--line2)}
+  .btn.primary{background:var(--grad);border:none;color:#fff;font-weight:600;box-shadow:0 6px 20px rgba(29,132,214,.35)}
+  .btn.primary:hover{filter:brightness(1.08);background:var(--grad)}
+  .btn.primary:active{transform:scale(.985)}
+  .btn.block{width:100%;margin-top:20px;padding:14px}
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn.danger-ghost{color:var(--danger);border-color:rgba(255,97,97,.35)}
+  .btn.danger-ghost:hover{background:rgba(255,97,97,.08)}
+  .field{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 14px;font-size:16px;outline:none;transition:border-color .18s,box-shadow .18s}
+  .field:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(46,166,255,.22)}
+  .field::placeholder{color:var(--muted2)}
+  label.flabel{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.7px}
+  .error{color:var(--danger);font-size:13.5px;line-height:1.55;margin-top:12px;min-height:18px;white-space:pre-wrap}
+  .icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:11px;width:38px;height:38px;padding:0;font-size:14px;transition:background .18s,border-color .18s,color .18s;flex:0 0 auto}
+  .icon-btn:hover{background:var(--hover);border-color:var(--line2)}
+  .icon-btn.wide{width:auto;padding:0 14px}
+  #refreshBtn.spinning svg,#refreshBtn2.spinning svg{animation:spin 1s linear infinite}
+
+  /* ================= SETUP / LOGIN ================= */
+  .setup-shell{display:grid;grid-template-columns:1.02fr .98fr;min-height:100vh;min-height:100dvh}
+  .setup-hero{position:relative;overflow:hidden;padding:52px 56px;display:flex;flex-direction:column;background:
+    radial-gradient(640px 420px at 85% -10%,rgba(46,166,255,.28),transparent 60%),
+    radial-gradient(520px 380px at -10% 105%,rgba(124,92,255,.20),transparent 60%),
+    linear-gradient(160deg,#0d1622 0%,#0a0e14 70%)}
+  .hero-brand{display:flex;align-items:center;gap:14px}
+  .hero-brand .wordmark{font-size:24px;font-weight:800;letter-spacing:.2px}
+  .hero-brand .wordmark span{color:var(--accent)}
+  .hero-mid{margin:auto 0;padding:44px 0}
+  .hero-title{font-size:clamp(30px,3.6vw,44px);line-height:1.14;font-weight:800;margin:0 0 16px;letter-spacing:-.5px}
+  .hero-title em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero-sub{color:var(--muted);font-size:16.5px;line-height:1.65;margin:0;max-width:46ch}
+  .hero-feats{list-style:none;margin:36px 0 0;padding:0;display:flex;flex-direction:column;gap:18px}
+  .hero-feats li{display:flex;gap:14px;align-items:flex-start}
+  .feat-ic{width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:rgba(46,166,255,.12);border:1px solid rgba(46,166,255,.25);color:var(--accent);display:flex;align-items:center;justify-content:center}
+  .hero-feats b{display:block;font-size:15.5px;margin-bottom:2px}
+  .hero-feats span{color:var(--muted);font-size:13.5px;line-height:1.5}
+  .hero-foot{color:var(--muted2);font-size:12.5px;line-height:1.6}
+  .setup-main{display:flex;align-items:center;justify-content:center;padding:40px 28px;background:var(--bg)}
+  .setup-card{width:100%;max-width:432px}
+  .setup-brand-mobile{display:none}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px 26px;box-shadow:var(--shadow)}
+  .panel h2{margin:0 0 6px;font-size:19px;font-weight:700}
+  .panel p.hint,.modal p.hint{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 8px}
+  .panel p.hint a,.modal p.hint a{color:var(--accent);text-decoration:none}
+  .privacy{margin-top:18px;font-size:12.5px;color:var(--muted);line-height:1.65;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:13px 14px;display:flex;gap:10px}
+  .privacy .ic{color:var(--accent);margin-top:1px;flex:0 0 auto}
+  @media (max-width:900px){
+    .setup-shell{grid-template-columns:1fr}
+    .setup-hero{display:none}
+    .setup-main{padding:26px 16px 44px;align-items:flex-start}
+    .setup-brand-mobile{display:flex;align-items:center;gap:12px;justify-content:center;margin:10px 0 20px}
+    .setup-brand-mobile .wordmark{font-size:22px;font-weight:800}
+    .setup-brand-mobile .wordmark span{color:var(--accent)}
+    .setup-card .tagline-m{text-align:center;color:var(--muted);font-size:13.5px;line-height:1.55;margin:-6px 0 18px}
+  }
+  @media (min-width:901px){ .setup-card .tagline-m{display:none} }
+
+  /* ================= SIDEBAR (desktop) ================= */
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--line);padding:20px 14px 16px;display:flex;flex-direction:column;gap:3px;overflow-y:auto;z-index:40}
+  .side-brand{display:flex;align-items:center;gap:11px;padding:2px 8px 16px}
+  .side-brand .wordmark{font-size:19px;font-weight:800}
+  .side-brand .wordmark span{color:var(--accent)}
+  .side-upload{margin:0 4px 16px;background:var(--grad);color:#fff;font-weight:600;font-size:15px;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 6px 20px rgba(29,132,214,.32);transition:filter .18s,transform .18s;cursor:pointer}
+  .side-upload:hover{filter:brightness(1.09)}
+  .side-upload:active{transform:scale(.985)}
+  #sideNav{display:flex;flex-direction:column;gap:3px}
+  .side-item{display:flex;align-items:center;gap:12px;width:100%;background:none;border:none;color:var(--muted);font-size:14.5px;font-weight:500;padding:10px 12px;border-radius:11px;text-align:left;transition:background .15s,color .15s}
+  .side-item:hover{background:var(--hover);color:var(--text)}
+  .side-item.active{background:rgba(46,166,255,.13);color:var(--text);font-weight:600}
+  .side-item.active .ic{color:var(--accent)}
+  .side-item .count{margin-left:auto;font-size:12px;color:var(--muted2);background:var(--card2);border-radius:999px;padding:1px 8px}
+  .side-item.active .count{color:var(--accent);background:rgba(46,166,255,.14)}
+  .side-spacer{flex:1;min-height:16px}
+  .storage-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:6px 2px 12px}
+  .storage-card .sc-top{display:flex;gap:10px;align-items:flex-start}
+  .storage-card .sc-ic{width:34px;height:34px;flex:0 0 34px;border-radius:9px;background:rgba(46,166,255,.12);color:var(--accent);display:flex;align-items:center;justify-content:center}
+  #sideStorageLine{font-size:13px;font-weight:600;line-height:1.45}
+  #sideHomeLine{font-size:12px;color:var(--muted);line-height:1.45;margin-top:1px}
+  .sc-bar{height:6px;border-radius:3px;background:var(--card2);margin:11px 0 7px;overflow:hidden}
+  .sc-fill{height:100%;width:100%;background:var(--grad);border-radius:3px}
+  .sc-note{font-size:11.5px;color:var(--muted2)}
+  .side-user{display:flex;align-items:center;gap:6px;padding:10px 4px 2px;border-top:1px solid var(--line)}
+  .avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center}
+  .account{flex:1;min-width:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .side-user .icon-btn{width:31px;height:31px;border-radius:9px;background:transparent;border-color:transparent;color:var(--muted)}
+  .side-user .icon-btn:hover{color:var(--text);background:var(--hover)}
+
+  /* ================= CONTENT ================= */
+  .content{margin-left:var(--sidebar-w);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+  .content-in{width:100%;max-width:1240px;margin:0 auto;padding:0 28px;flex:1;display:flex;flex-direction:column}
+  .topbar{position:sticky;top:0;z-index:35;background:rgba(10,14,20,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .topbar-in{max-width:1240px;margin:0 auto;padding:13px 28px;display:flex;align-items:center;gap:10px}
+  .topbar-brand{display:none;align-items:center;gap:9px;font-weight:800;font-size:16.5px;margin-right:2px}
+  .topbar-brand span{color:var(--accent)}
+  .search-wrap{position:relative;flex:1;max-width:520px}
+  .search-wrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted2);pointer-events:none}
+  .search-wrap .field{padding:10px 14px 10px 40px;font-size:14.5px;border-radius:999px;background:var(--bg2)}
+  .select-wrap{position:relative;flex:0 0 auto}
+  .select-wrap select.field{appearance:none;-webkit-appearance:none;width:auto;padding:10px 34px 10px 14px;font-size:14px;border-radius:999px;cursor:pointer}
+  .select-wrap .ic{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+  .topbar .icon-btn{border-radius:999px}
+  #topUploadBtn{border-radius:999px;padding:10px 18px;margin:0}
+  #refreshBtn2{display:none}
+
+  .info-line{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:16px;font-size:13px;color:var(--muted)}
+  .info-line .dot-sep{width:3px;height:3px;border-radius:50%;background:var(--muted2)}
+  #storageLine{color:var(--muted2)}
+  .offline{margin:14px 0 0;padding:11px 15px;background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-text);border-radius:12px;font-size:13px;line-height:1.55;display:flex;gap:9px;align-items:flex-start}
+  .offline .ic{margin-top:1px}
+
+  .chips{display:none;gap:8px;overflow-x:auto;padding:14px 2px 2px;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
-  .chip{flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:8px 14px;font-size:14px}
+  .chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:500;transition:all .15s}
   .chip.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 
-  .uploadbar{max-width:1020px;margin:10px auto 0;padding:0 14px;display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
-  .upload-btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;border:none;border-radius:11px;padding:12px 18px;font-size:15.5px;font-weight:600}
-  .uploadbar select.field{width:auto;max-width:55vw}
-  .drag-hint{font-size:12.5px;color:var(--muted);align-self:center}
+  .toolbar-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+  .toolbar-row .uplabel{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
+  .toolbar-row .select-wrap select.field{border-radius:11px;padding-top:9px;padding-bottom:9px}
+  .drag-hint{font-size:12.5px;color:var(--muted2)}
 
-  #queueBox{max-width:1020px;margin:12px auto 0;padding:0 14px}
-  .qrow{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:8px}
-  .qname{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .qbar{height:6px;background:var(--bg2);border-radius:3px;margin:7px 0 5px;overflow:hidden}
-  .qfill{height:100%;background:var(--accent);border-radius:3px;transition:width .2s}
-  .qstat{font-size:12px;color:var(--muted)}
+  main{padding:18px 0 56px;flex:1}
+  .sec-head{display:flex;align-items:baseline;gap:10px;margin:6px 0 14px}
+  .sec-head h3{margin:0;font-size:16.5px;font-weight:700}
+  .sec-head .sec-count{font-size:12.5px;color:var(--muted2)}
+  .sec-head.mt{margin-top:30px}
 
-  main{max-width:1020px;margin:0 auto;padding:14px 14px 60px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-  .thumb{position:relative;height:110px;background:var(--bg2);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center}
-  .thumb .badge{font-size:12px;font-weight:700;color:#fff;padding:5px 9px;border-radius:7px;letter-spacing:.5px}
-  .thumb.hasimg .badge{position:absolute;left:8px;bottom:8px;opacity:.92}
-  .card-body{padding:10px 11px 11px}
-  .fname{font-size:14px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
-  .fmeta{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45}
-  .card-actions{display:flex;gap:6px;margin-top:9px}
-  .card-actions .icon-btn{flex:1}
+  .folder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .folder-card{display:flex;align-items:center;gap:13px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 16px;text-align:left;transition:transform .18s,border-color .18s,background .18s;width:100%;color:var(--text)}
+  .folder-card:hover{transform:translateY(-2px);border-color:var(--line2);background:var(--hover)}
+  .folder-tile{width:46px;height:46px;flex:0 0 46px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+  .folder-txt{flex:1;min-width:0}
+  .folder-name{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .folder-meta{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  .folder-card .chev{color:var(--muted2)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(198px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:transform .18s,border-color .18s,box-shadow .18s}
+  .card:hover{transform:translateY(-3px);border-color:var(--line2);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+  .thumb{position:relative;aspect-ratio:16/10;background:var(--bg2);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .thumb .badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#fff;padding:6px 10px;border-radius:8px;letter-spacing:.5px}
+  .thumb.hasimg .badge{position:absolute;left:9px;bottom:9px;padding:4px 8px;font-size:10.5px;opacity:.94}
+  .thumb.noimg .badge{padding:9px 14px;font-size:12px}
+  .card-body{padding:12px 13px 13px}
+  .fname{font-size:14px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+  .fmeta{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.55;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .fmeta .ic{vertical-align:-2px}
+  .card-actions{display:flex;gap:6px;margin-top:11px}
+  .card-actions .icon-btn{flex:1;height:34px;border-radius:9px;background:var(--bg2)}
+  .card-actions .icon-btn:hover{background:var(--hover)}
+  .icon-btn.star.on{color:var(--amber)}
+
   .list{display:flex;flex-direction:column;gap:8px}
-  .row{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
-  .row-thumb .thumb{width:52px;height:52px;border-radius:9px}
+  .row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px;transition:border-color .15s,background .15s}
+  .row:hover{border-color:var(--line2);background:var(--hover)}
+  .row-thumb .thumb{width:52px;height:52px;border-radius:10px;aspect-ratio:auto}
+  .row-thumb .thumb .badge{font-size:9.5px;padding:4px 6px;gap:3px}
+  .row-thumb .thumb.hasimg .badge{left:5px;bottom:5px}
   .row-main{flex:1;min-width:0}
-  .row-main .fname{white-space:nowrap;text-overflow:ellipsis;display:block}
-  .empty{text-align:center;color:var(--muted);padding:64px 20px;line-height:1.6}
-  .empty-emoji{font-size:44px;margin-bottom:8px}
-  .empty .btn{margin-top:10px}
+  .row-main .fname{white-space:nowrap;text-overflow:ellipsis;display:block;-webkit-line-clamp:1}
+  .row .icon-btn{width:34px;height:34px;border-radius:9px;background:transparent;border-color:transparent;color:var(--muted)}
+  .row .icon-btn:hover{color:var(--text);background:var(--card2)}
+  .row .icon-btn.star.on{color:var(--amber)}
 
-  .menu{position:absolute;z-index:60;background:var(--card2);border:1px solid var(--line);border-radius:12px;min-width:225px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
-  .menu button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--text);padding:10px 11px;font-size:14.5px;border-radius:8px}
-  .menu button:active{background:var(--card)}
+  .empty{text-align:center;color:var(--muted);padding:58px 20px;line-height:1.65}
+  .empty-icon{width:78px;height:78px;margin:0 auto 16px;border-radius:22px;background:var(--card);border:1px solid var(--line);color:var(--muted2);display:flex;align-items:center;justify-content:center}
+  .empty p{margin:0;font-size:15px}
+  .empty .btn{margin-top:16px}
+
+  .skel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(198px,1fr));gap:16px}
+  .skel{border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;background:var(--card)}
+  .skel .sk-thumb{aspect-ratio:16/10}
+  .skel .sk-line{height:12px;border-radius:6px;margin:13px}
+  .skel .sk-line.w60{width:60%}
+  .shimmer{background:linear-gradient(100deg,var(--card) 40%,var(--card2) 50%,var(--card) 60%);background-size:200% 100%;animation:shimmer 1.3s infinite}
+  @keyframes shimmer{to{background-position:-200% 0}}
+  .skel-folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:6px}
+  .skel-folder{height:78px;border-radius:14px;border:1px solid var(--line)}
+
+  .menu{position:absolute;z-index:60;background:var(--card2);border:1px solid var(--line2);border-radius:14px;min-width:240px;padding:6px;box-shadow:var(--shadow);animation:pop .13s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+  .menu button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:none;color:var(--text);padding:10px 11px;font-size:14.5px;border-radius:9px}
+  .menu button .ic{color:var(--muted)}
+  .menu button:hover{background:var(--hover)}
   .menu button.danger{color:var(--danger)}
+  .menu button.danger .ic{color:var(--danger)}
 
-  .modal-back{position:fixed;inset:0;background:rgba(4,8,12,.66);z-index:80;display:flex;align-items:center;justify-content:center;padding:18px}
-  .modal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;width:100%;max-width:380px}
-  .modal-title{font-size:16px;font-weight:700;margin-bottom:14px;line-height:1.45}
-  .modal-btns{display:flex;gap:9px;justify-content:flex-end;margin-top:18px}
+  .modal-back{position:fixed;inset:0;background:rgba(4,8,12,.68);z-index:80;display:flex;align-items:center;justify-content:center;padding:18px;animation:fade .16s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .modal{position:relative;background:var(--panel);border:1px solid var(--line2);border-radius:20px;padding:24px;width:100%;max-width:392px;box-shadow:var(--shadow);animation:zoom .18s ease;max-height:88vh;overflow-y:auto}
+  @keyframes zoom{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:none}}
+  .modal-wide{max-width:540px}
+  .modal-title{font-size:16.5px;font-weight:700;margin-bottom:12px;line-height:1.45;padding-right:36px}
+  .modal-btns{display:flex;gap:9px;justify-content:flex-end;margin-top:20px}
+  .panel-close{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:9px}
+  .warn{color:var(--warn-text);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.65;margin:0 0 14px;display:flex;gap:10px}
+  .warn .ic{margin-top:2px}
 
-  #dropOverlay{position:fixed;inset:0;z-index:90;background:rgba(20,40,60,.82);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;border:3px dashed var(--accent);border-radius:0;pointer-events:none;text-align:center;padding:20px}
-
-  .offline{max-width:1020px;margin:12px auto 0;padding:10px 14px;background:#3a2c10;border:1px solid #8a6d1f;color:#ffd97a;border-radius:10px;font-size:13px;line-height:1.5}
-  .offline.hidden{display:none}
-  .qrow2{display:flex;align-items:center;gap:10px;justify-content:space-between}
-  .qbtn{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:5px 12px;font-size:12.5px;flex:0 0 auto}
-  .warn{color:#ffd97a;background:#3a2c10;border:1px solid #8a6d1f;border-radius:10px;padding:11px 13px;font-size:13.5px;line-height:1.6;margin:0 0 14px}
-  .modal-wide{max-width:520px}
-  .panel-close{float:right;padding:3px 9px;font-size:13px}
-  .set-block{border-top:1px solid var(--line);padding:14px 0 4px}
-  .set-block:first-child{border-top:none;padding-top:0}
-  .set-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+  .set-block{border-top:1px solid var(--line);padding:16px 0 6px}
+  .set-block:first-child{border-top:none;padding-top:2px}
+  .set-label{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:9px;display:flex;align-items:center;gap:8px}
   .set-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-  .chat-list{display:flex;flex-direction:column;gap:7px;margin-top:6px;max-height:46vh;overflow:auto}
-  .chat-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 13px;font-size:14.5px;text-align:left}
-  .chat-row:disabled{opacity:.55}
+  .chat-list{display:flex;flex-direction:column;gap:8px;margin-top:8px;max-height:44vh;overflow:auto}
+  .chat-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 14px;font-size:14.5px;text-align:left;transition:border-color .15s,background .15s}
+  button.chat-row:hover:not(:disabled){border-color:var(--line2);background:var(--hover)}
+  .chat-row:disabled{opacity:.6;cursor:default}
   .chat-kind{font-size:12px;color:var(--muted);flex:0 0 auto}
-  #playerOverlay{position:fixed;inset:0;z-index:95;background:#05080b;display:flex;flex-direction:column}
-  .player-top{display:flex;align-items:center;gap:9px;padding:10px 12px;border-bottom:1px solid var(--line)}
+
+  /* ---------- transfers panel ---------- */
+  #queueBox{position:fixed;right:20px;bottom:20px;width:374px;max-width:calc(100vw - 24px);z-index:70;background:var(--panel);border:1px solid var(--line2);border-radius:16px;box-shadow:var(--shadow);padding:10px;animation:slideup .22s ease;max-height:52vh;overflow-y:auto}
+  @keyframes slideup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .qrow{padding:10px 8px;border-radius:11px}
+  .qrow + .qrow{border-top:1px solid var(--line)}
+  .qname{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .qname .ic{color:var(--accent)}
+  .qbar{height:6px;background:var(--bg2);border-radius:3px;margin:9px 0 7px;overflow:hidden}
+  .qfill{height:100%;background:var(--grad);border-radius:3px;transition:width .25s}
+  .qrow2{display:flex;align-items:center;gap:10px;justify-content:space-between}
+  .qstat{font-size:12px;color:var(--muted);line-height:1.45}
+  .qbtn{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:6px 12px;font-size:12.5px;flex:0 0 auto}
+  .qbtn:hover{background:var(--hover)}
+
+  /* ---------- player ---------- */
+  #playerOverlay{position:fixed;inset:0;z-index:95;background:#04070a;display:flex;flex-direction:column;animation:fade .18s ease}
+  .player-top{display:flex;align-items:center;gap:8px;padding:11px 14px;background:rgba(10,15,21,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
   .player-name{flex:1;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
-  .player-body{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:10px}
-  .player-media{max-width:100%;max-height:100%;border-radius:8px}
+  .player-top .icon-btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+  .player-body{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:14px}
+  .player-media{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
   video.player-media{width:100%;height:100%;object-fit:contain}
-  .player-buffer{text-align:center;max-width:420px;width:100%}
-  .player-poster{max-width:70vw;max-height:38vh;border-radius:10px;opacity:.85}
-  .player-poster-icon{font-size:64px;margin-bottom:10px}
-  .player-status{margin:12px 0 8px;font-size:14.5px}
+  .player-buffer{text-align:center;max-width:430px;width:100%}
+  .player-poster{max-width:72vw;max-height:38vh;border-radius:12px;opacity:.9}
+  .player-poster-icon{width:86px;height:86px;margin:0 auto 6px;border-radius:22px;background:var(--card);border:1px solid var(--line);color:var(--muted);display:flex;align-items:center;justify-content:center}
+  .player-poster-icon .ic{width:44px;height:44px}
+  .player-status{margin:14px 0 9px;font-size:14.5px}
   .player-bar2{max-width:320px;margin:0 auto}
-  .player-note{color:var(--muted);font-size:12.5px;line-height:1.55;margin-top:12px}
-  .player-audio{text-align:center;width:min(420px,92vw)}
-  .player-audio-name{font-weight:600;margin-bottom:14px;word-break:break-word}
-  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--card2);color:var(--text);border:1px solid var(--line);padding:11px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:all .25s;z-index:120;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  .player-note{color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:13px}
+  .player-audio{text-align:center;width:min(430px,92vw)}
+  .player-audio-name{font-weight:600;margin:14px 0 16px;word-break:break-word}
+
+  #dropOverlay{position:fixed;inset:0;z-index:90;background:rgba(13,26,40,.88);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;font-size:21px;font-weight:700;border:3px dashed var(--accent);pointer-events:none;text-align:center;padding:20px;color:#dff1ff}
+  #dropOverlay .ic{color:var(--accent)}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(16px);background:var(--card2);color:var(--text);border:1px solid var(--line2);padding:11px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:all .25s;z-index:120;max-width:92vw;text-align:center;box-shadow:var(--shadow);display:flex;align-items:center;gap:9px}
+  .toast .ic{color:var(--ok)}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  .toast.err{border-color:var(--danger);color:#ffb3b3}
-  footer.note{max-width:1020px;margin:0 auto;padding:0 14px 34px;color:var(--muted);font-size:12px;line-height:1.6}
-  @media (max-width:520px){ .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))} .account{display:none} }
+  .toast.err{border-color:rgba(255,97,97,.5);color:#ffb3b3}
+  .toast.err .ic{color:var(--danger)}
+  footer.note{color:var(--muted2);font-size:12px;line-height:1.65;padding:0 0 30px;max-width:78ch}
+
+  .bottom-nav{display:none}
+  #fabUpload{display:none}
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width:900px){
+    .sidebar{display:none}
+    .content{margin-left:0}
+    .content-in{padding:0 16px}
+    .topbar-in{padding:11px 16px;flex-wrap:wrap}
+    .topbar-brand{display:flex}
+    .search-wrap{order:4;flex:1 1 100%;max-width:none}
+    #topUploadBtn{display:none}
+    #refreshBtn2{display:inline-flex;margin-left:auto}
+    .vt-label{display:none}
+    #viewToggle{width:38px;padding:0}
+    .chips{display:flex}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+    .skel-grid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+    .folder-grid{grid-template-columns:1fr 1fr;gap:10px}
+    .skel-folders{grid-template-columns:1fr 1fr}
+    .folder-card{padding:12px}
+    .folder-tile{width:40px;height:40px;flex-basis:40px}
+    .folder-card .chev{display:none}
+    .drag-hint{display:none}
+    main{padding-bottom:118px}
+    #queueBox{left:12px;right:12px;bottom:88px;width:auto}
+    .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:65;background:rgba(13,19,27,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+    .bottom-nav button{flex:1;background:none;border:none;color:var(--muted2);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;padding:6px 0 3px;border-radius:10px}
+    .bottom-nav button.active{color:var(--accent)}
+    #fabUpload{display:flex;position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:66;width:56px;height:56px;border-radius:50%;border:none;background:var(--grad);color:#fff;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(29,132,214,.5)}
+    #fabUpload:active{transform:scale(.94)}
+    .toast{bottom:152px}
+    footer.note{padding-bottom:110px}
+  }
 </style>
 </head>
 <body>
 
 <!-- ================= SETUP / LOGIN ================= -->
 <section id="setupView">
-  <div class="setup-wrap">
-    <div class="brand">
-      <svg class="logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <path d="M18 44a9 9 0 1 1 1.6-17.8A13 13 0 0 1 45 24.6 10.5 10.5 0 0 1 44 44H18z" fill="#2ea6ff"/>
-        <path d="M32 30v14M26.5 36.5 32 31l5.5 5.5" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <h1>TeleDrive <span>Web</span></h1>
-    </div>
-    <p class="tagline">Your own Telegram account, turned into personal cloud storage.<br>Files live in your <b>Saved Messages</b> — no server, no middleman.</p>
-
-    <div class="panel">
-      <!-- step 1: credentials -->
-      <div class="login-step" id="stepCreds">
-        <h2>Connect your Telegram</h2>
-        <p class="hint">You need your own <b>api_id</b> and <b>api_hash</b>: open
-          <a href="https://my.telegram.org" target="_blank" rel="noopener">my.telegram.org</a> → log in → <b>API development tools</b> → create an app. It takes a minute and is free.</p>
-        <label class="flabel" for="apiId">api_id</label>
-        <input class="field" id="apiId" inputmode="numeric" placeholder="e.g. 1234567" autocomplete="off">
-        <label class="flabel" for="apiHash">api_hash</label>
-        <input class="field" id="apiHash" placeholder="e.g. 0123456789abcdef…" autocomplete="off">
-        <label class="flabel" for="phone">Phone number</label>
-        <input class="field" id="phone" inputmode="tel" placeholder="+8801XXXXXXXXX" autocomplete="tel">
-        <button class="btn primary block" id="btnConnect">Connect &amp; send code</button>
-        <div class="error" id="setupError"></div>
-        <div class="privacy">🔐 <b>Private by design:</b> api_id, api_hash and your Telegram session are stored only in this browser's local storage. Everything travels directly between your browser and Telegram — this page has no backend and sends nothing anywhere else.</div>
+  <div class="setup-shell">
+    <aside class="setup-hero">
+      <div class="hero-brand">
+        <div class="logo-tile s52"><span data-ic="cloud-upload" data-sz="27"></span></div>
+        <div class="wordmark">Tele<span>Drive</span></div>
       </div>
-
-      <!-- step 2: login code -->
-      <div class="login-step hidden" id="stepCode">
-        <h2>Enter the login code</h2>
-        <p class="hint" id="codeStepText">Telegram sent you a code.</p>
-        <label class="flabel" for="codeInput">Code</label>
-        <input class="field" id="codeInput" inputmode="numeric" placeholder="12345" autocomplete="one-time-code">
-        <button class="btn primary block" id="btnCode">Verify code</button>
+      <div class="hero-mid">
+        <h2 class="hero-title">Your Telegram,<br>turned into <em>unlimited cloud</em> storage.</h2>
+        <p class="hero-sub">Every file lives in your own Telegram account — organised in folders, searchable, and available on every device. No servers, no subscriptions, no middleman.</p>
+        <ul class="hero-feats">
+          <li>
+            <div class="feat-ic"><span data-ic="cloud-upload" data-sz="21"></span></div>
+            <div><b>Unlimited storage</b><span>Backed by Telegram — files over 2 GB split automatically and rejoin on download.</span></div>
+          </li>
+          <li>
+            <div class="feat-ic"><span data-ic="shield-check" data-sz="21"></span></div>
+            <div><b>Private by design</b><span>Fully client-side. Your session never leaves this browser, and Vault files are AES-encrypted before upload.</span></div>
+          </li>
+          <li>
+            <div class="feat-ic"><span data-ic="smartphone" data-sz="21"></span></div>
+            <div><b>Everywhere you are</b><span>Install it like an app on phone or desktop — your cloud is wherever Telegram is.</span></div>
+          </li>
+        </ul>
       </div>
+      <div class="hero-foot">TeleDrive is an independent client-side tool. It talks only to Telegram's own servers, directly from your browser.</div>
+    </aside>
 
-      <!-- step 3: 2FA password -->
-      <div class="login-step hidden" id="stepPassword">
-        <h2>Two-step verification</h2>
-        <p class="hint">Your account has a Telegram password (2FA). Enter it to finish logging in — it is sent only to Telegram, never stored.</p>
-        <label class="flabel" for="passwordInput">Telegram password</label>
-        <input class="field" id="passwordInput" type="password" placeholder="Your Telegram 2FA password" autocomplete="current-password">
-        <button class="btn primary block" id="btnPassword">Log in</button>
+    <div class="setup-main">
+      <div class="setup-card">
+        <div class="setup-brand-mobile">
+          <div class="logo-tile s52"><span data-ic="cloud-upload" data-sz="27"></span></div>
+          <div class="wordmark">Tele<span>Drive</span></div>
+        </div>
+        <p class="tagline-m">Your own Telegram account, turned into personal cloud storage.<br>Files live in your <b>Saved Messages</b> — no server, no middleman.</p>
+        <div class="panel">
+          <!-- step 1: credentials -->
+          <div class="login-step" id="stepCreds">
+            <h2>Connect your Telegram</h2>
+            <p class="hint">You need your own <b>api_id</b> and <b>api_hash</b>: open
+              <a href="https://my.telegram.org" target="_blank" rel="noopener">my.telegram.org</a> → log in → <b>API development tools</b> → create an app. It takes a minute and is free.</p>
+            <label class="flabel" for="apiId">api_id</label>
+            <input class="field" id="apiId" inputmode="numeric" placeholder="e.g. 1234567" autocomplete="off">
+            <label class="flabel" for="apiHash">api_hash</label>
+            <input class="field" id="apiHash" placeholder="e.g. 0123456789abcdef…" autocomplete="off">
+            <label class="flabel" for="phone">Phone number</label>
+            <input class="field" id="phone" inputmode="tel" placeholder="+8801XXXXXXXXX" autocomplete="tel">
+            <button class="btn primary block" id="btnConnect">Connect &amp; send code</button>
+            <div class="error" id="setupError"></div>
+            <div class="privacy"><span data-ic="lock" data-sz="17"></span><span><b>Private by design:</b> api_id, api_hash and your Telegram session are stored only in this browser's local storage. Everything travels directly between your browser and Telegram — this page has no backend and sends nothing anywhere else.</span></div>
+          </div>
+
+          <!-- step 2: login code -->
+          <div class="login-step hidden" id="stepCode">
+            <h2>Enter the login code</h2>
+            <p class="hint" id="codeStepText">Telegram sent you a code.</p>
+            <label class="flabel" for="codeInput">Code</label>
+            <input class="field" id="codeInput" inputmode="numeric" placeholder="12345" autocomplete="one-time-code">
+            <button class="btn primary block" id="btnCode">Verify code</button>
+          </div>
+
+          <!-- step 3: 2FA password -->
+          <div class="login-step hidden" id="stepPassword">
+            <h2>Two-step verification</h2>
+            <p class="hint">Your account has a Telegram password (2FA). Enter it to finish logging in — it is sent only to Telegram, never stored.</p>
+            <label class="flabel" for="passwordInput">Telegram password</label>
+            <input class="field" id="passwordInput" type="password" placeholder="Your Telegram 2FA password" autocomplete="current-password">
+            <button class="btn primary block" id="btnPassword">Log in</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -207,75 +409,115 @@
 
 <!-- ================= MAIN ================= -->
 <section id="mainView" class="hidden">
-  <header class="top">
-    <div class="top-in">
-      <div class="top-row">
-        <svg class="logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <path d="M18 44a9 9 0 1 1 1.6-17.8A13 13 0 0 1 45 24.6 10.5 10.5 0 0 1 44 44H18z" fill="#2ea6ff"/>
-          <path d="M32 30v14M26.5 36.5 32 31l5.5 5.5" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <div>
-          <div class="appname">TeleDrive <span>Web</span></div>
-          <div class="totals" id="totalsLine">Loading…</div>
-          <div class="totals" id="storageLine"></div>
-        </div>
-        <div class="spacer"></div>
-        <div class="account" id="accountName"></div>
-        <button class="icon-btn" id="refreshBtn" title="Refresh">⟳</button>
-        <button class="icon-btn" id="settingsBtn" title="Settings">⚙</button>
-        <button class="icon-btn" id="logoutBtn" title="Log out">⏻</button>
-      </div>
-      <div class="controls">
-        <input class="field search" id="searchInput" type="search" placeholder="🔍 Search files…">
-        <select class="field" id="sortSel" title="Sort">
-          <option value="date-desc">Newest first</option>
-          <option value="date-asc">Oldest first</option>
-          <option value="size-desc">Largest first</option>
-          <option value="size-asc">Smallest first</option>
-          <option value="name-asc">Name A–Z</option>
-          <option value="name-desc">Name Z–A</option>
-        </select>
-        <button class="btn" id="viewToggle">☰ List</button>
-      </div>
+  <aside class="sidebar">
+    <div class="side-brand">
+      <div class="logo-tile s36"><span data-ic="cloud-upload" data-sz="19"></span></div>
+      <div class="wordmark">Tele<span>Drive</span></div>
     </div>
-  </header>
+    <label class="side-upload" for="filePicker"><span data-ic="upload" data-sz="19"></span>Upload files</label>
+    <nav id="sideNav"></nav>
+    <div class="side-spacer"></div>
+    <div class="storage-card">
+      <div class="sc-top">
+        <div class="sc-ic"><span data-ic="hard-drive" data-sz="18"></span></div>
+        <div>
+          <div id="sideStorageLine">Loading…</div>
+          <div id="sideHomeLine"></div>
+        </div>
+      </div>
+      <div class="sc-bar"><div class="sc-fill"></div></div>
+      <div class="sc-note">Unlimited storage via Telegram</div>
+    </div>
+    <div class="side-user">
+      <div class="avatar"><span data-ic="user" data-sz="17"></span></div>
+      <div class="account" id="accountName"></div>
+      <button class="icon-btn" id="refreshBtn" title="Refresh"><span data-ic="refresh-cw" data-sz="17"></span></button>
+      <button class="icon-btn" id="settingsBtn" title="Settings"><span data-ic="settings" data-sz="17"></span></button>
+      <button class="icon-btn" id="logoutBtn" title="Log out"><span data-ic="log-out" data-sz="17"></span></button>
+    </div>
+  </aside>
 
-  <div id="offlineBanner" class="offline hidden"></div>
+  <div class="content">
+    <header class="topbar">
+      <div class="topbar-in">
+        <div class="topbar-brand">
+          <div class="logo-tile s36"><span data-ic="cloud-upload" data-sz="19"></span></div>
+          <div>Tele<span>Drive</span></div>
+        </div>
+        <div class="search-wrap">
+          <span data-ic="search" data-sz="18"></span>
+          <input class="field" id="searchInput" type="search" placeholder="Search files…">
+        </div>
+        <div class="select-wrap">
+          <select class="field" id="sortSel" title="Sort">
+            <option value="date-desc">Newest first</option>
+            <option value="date-asc">Oldest first</option>
+            <option value="size-desc">Largest first</option>
+            <option value="size-asc">Smallest first</option>
+            <option value="name-asc">Name A–Z</option>
+            <option value="name-desc">Name Z–A</option>
+          </select>
+          <span data-ic="chevron-down" data-sz="16"></span>
+        </div>
+        <button class="icon-btn wide" id="viewToggle" title="Toggle view"></button>
+        <label class="btn primary" id="topUploadBtn" for="filePicker"><span data-ic="upload" data-sz="18"></span>Upload</label>
+        <button class="icon-btn" id="refreshBtn2" title="Refresh"><span data-ic="refresh-cw" data-sz="18"></span></button>
+      </div>
+    </header>
 
-  <nav class="chips" id="chips"></nav>
+    <div class="content-in">
+      <div class="info-line"><span id="totalsLine">Loading…</span><span class="dot-sep"></span><span id="storageLine"></span></div>
 
-  <div class="uploadbar">
-    <label class="upload-btn" for="filePicker">⬆ Upload files</label>
-    <input type="file" id="filePicker" multiple class="hidden">
-    <select class="field" id="uploadFolder" title="Upload into folder"></select>
-    <span class="drag-hint">or drag &amp; drop files anywhere on this page</span>
+      <div id="offlineBanner" class="offline hidden"></div>
+
+      <nav class="chips" id="chips"></nav>
+
+      <div class="toolbar-row">
+        <span class="uplabel">Upload to</span>
+        <div class="select-wrap">
+          <select class="field" id="uploadFolder" title="Upload into folder"></select>
+          <span data-ic="chevron-down" data-sz="15"></span>
+        </div>
+        <span class="drag-hint">or drag &amp; drop files anywhere on this page</span>
+      </div>
+
+      <main id="fileArea"></main>
+
+      <footer class="note">
+        Files are stored as documents in your Telegram storage home (Saved Messages by default — change it in Settings),
+        with the folder and star info written into each file's caption.
+        Files over 2 GB are split into parts automatically and rejoined on download.
+        <b>Vault files are encrypted in your browser (AES-GCM) before upload</b> — the key comes from your passphrase and is never stored;
+        if you forget the passphrase, those files cannot be recovered. (Vault files uploaded with the old V1 PIN are not encrypted.)
+      </footer>
+    </div>
   </div>
 
+  <nav class="bottom-nav">
+    <button data-folder="All"><span data-ic="layout-grid" data-sz="21"></span><span>Files</span></button>
+    <button data-folder="Favourites"><span data-ic="star" data-sz="21"></span><span>Favourites</span></button>
+    <button data-folder="Vault"><span data-ic="lock" data-sz="21"></span><span>Vault</span></button>
+    <button id="bottomSettings"><span data-ic="settings" data-sz="21"></span><span>Settings</span></button>
+  </nav>
+  <button id="fabUpload" title="Upload files"><span data-ic="upload" data-sz="24"></span></button>
+  <input type="file" id="filePicker" multiple class="hidden">
+
   <div id="queueBox" class="hidden"></div>
-
-  <main id="fileArea"></main>
-
-  <footer class="note">
-    Files are stored as documents in your Telegram storage home (Saved Messages by default — change it in ⚙ Settings),
-    with the folder and star info written into each file's caption.
-    Files over 2 GB are split into parts automatically and rejoined on download.
-    <b>Vault files are encrypted in your browser (AES-GCM) before upload</b> — the key comes from your passphrase and is never stored;
-    if you forget the passphrase, those files cannot be recovered. (Vault files uploaded with the old V1 PIN are not encrypted.)
-  </footer>
 </section>
 
 <!-- ================= PLAYER ================= -->
 <div id="playerOverlay" class="hidden">
   <div class="player-top">
-    <button class="icon-btn" id="playerPrev" title="Previous">⏮</button>
+    <button class="icon-btn" id="playerPrev" title="Previous"><span data-ic="skip-back" data-sz="19"></span></button>
     <div class="player-name" id="playerName"></div>
-    <button class="icon-btn" id="playerNext" title="Next">⏭</button>
-    <button class="icon-btn" id="playerClose" title="Close">✕</button>
+    <button class="icon-btn" id="playerDownload" title="Download"><span data-ic="download" data-sz="19"></span></button>
+    <button class="icon-btn" id="playerNext" title="Next"><span data-ic="skip-forward" data-sz="19"></span></button>
+    <button class="icon-btn" id="playerClose" title="Close"><span data-ic="x" data-sz="19"></span></button>
   </div>
   <div class="player-body" id="playerBody"></div>
 </div>
 
-<div id="dropOverlay" class="hidden">⬆ Drop files to upload them to your Telegram cloud</div>
+<div id="dropOverlay" class="hidden"><span data-ic="cloud-upload" data-sz="46"></span><span>Drop files to upload them to your Telegram cloud</span></div>
 <div id="modalRoot"></div>
 <div class="toast" id="toast"></div>
 
