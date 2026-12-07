@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TeleCloud Web — your Telegram cloud</title>
 <meta name="description" content="TeleCloud Web turns your own Telegram account into personal cloud storage. Fully client-side: files live in your Saved Messages.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d1319">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TeleCloud">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <style>
   :root{
     --bg:#0d1319; --bg2:#131c26; --card:#18222f; --card2:#1e2a3a;
@@ -109,7 +117,36 @@
 
   #dropOverlay{position:fixed;inset:0;z-index:90;background:rgba(20,40,60,.82);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;border:3px dashed var(--accent);border-radius:0;pointer-events:none;text-align:center;padding:20px}
 
-  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--card2);color:var(--text);border:1px solid var(--line);padding:11px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:all .25s;z-index:100;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  .offline{max-width:1020px;margin:12px auto 0;padding:10px 14px;background:#3a2c10;border:1px solid #8a6d1f;color:#ffd97a;border-radius:10px;font-size:13px;line-height:1.5}
+  .offline.hidden{display:none}
+  .qrow2{display:flex;align-items:center;gap:10px;justify-content:space-between}
+  .qbtn{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:5px 12px;font-size:12.5px;flex:0 0 auto}
+  .warn{color:#ffd97a;background:#3a2c10;border:1px solid #8a6d1f;border-radius:10px;padding:11px 13px;font-size:13.5px;line-height:1.6;margin:0 0 14px}
+  .modal-wide{max-width:520px}
+  .panel-close{float:right;padding:3px 9px;font-size:13px}
+  .set-block{border-top:1px solid var(--line);padding:14px 0 4px}
+  .set-block:first-child{border-top:none;padding-top:0}
+  .set-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+  .set-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .chat-list{display:flex;flex-direction:column;gap:7px;margin-top:6px;max-height:46vh;overflow:auto}
+  .chat-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 13px;font-size:14.5px;text-align:left}
+  .chat-row:disabled{opacity:.55}
+  .chat-kind{font-size:12px;color:var(--muted);flex:0 0 auto}
+  #playerOverlay{position:fixed;inset:0;z-index:95;background:#05080b;display:flex;flex-direction:column}
+  .player-top{display:flex;align-items:center;gap:9px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .player-name{flex:1;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+  .player-body{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:10px}
+  .player-media{max-width:100%;max-height:100%;border-radius:8px}
+  video.player-media{width:100%;height:100%;object-fit:contain}
+  .player-buffer{text-align:center;max-width:420px;width:100%}
+  .player-poster{max-width:70vw;max-height:38vh;border-radius:10px;opacity:.85}
+  .player-poster-icon{font-size:64px;margin-bottom:10px}
+  .player-status{margin:12px 0 8px;font-size:14.5px}
+  .player-bar2{max-width:320px;margin:0 auto}
+  .player-note{color:var(--muted);font-size:12.5px;line-height:1.55;margin-top:12px}
+  .player-audio{text-align:center;width:min(420px,92vw)}
+  .player-audio-name{font-weight:600;margin-bottom:14px;word-break:break-word}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--card2);color:var(--text);border:1px solid var(--line);padding:11px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:all .25s;z-index:120;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   .toast.err{border-color:var(--danger);color:#ffb3b3}
   footer.note{max-width:1020px;margin:0 auto;padding:0 14px 34px;color:var(--muted);font-size:12px;line-height:1.6}
@@ -180,10 +217,12 @@
         <div>
           <div class="appname">TeleCloud <span>Web</span></div>
           <div class="totals" id="totalsLine">Loading…</div>
+          <div class="totals" id="storageLine"></div>
         </div>
         <div class="spacer"></div>
         <div class="account" id="accountName"></div>
         <button class="icon-btn" id="refreshBtn" title="Refresh">⟳</button>
+        <button class="icon-btn" id="settingsBtn" title="Settings">⚙</button>
         <button class="icon-btn" id="logoutBtn" title="Log out">⏻</button>
       </div>
       <div class="controls">
@@ -201,6 +240,8 @@
     </div>
   </header>
 
+  <div id="offlineBanner" class="offline hidden"></div>
+
   <nav class="chips" id="chips"></nav>
 
   <div class="uploadbar">
@@ -215,11 +256,24 @@
   <main id="fileArea"></main>
 
   <footer class="note">
-    Files are stored as documents in your Telegram <b>Saved Messages</b>, with the folder and star info written into each file's caption.
+    Files are stored as documents in your Telegram storage home (Saved Messages by default — change it in ⚙ Settings),
+    with the folder and star info written into each file's caption.
     Files over 2 GB are split into parts automatically and rejoined on download.
-    The Vault is protected by a local PIN — it hides files in this interface only and is not encryption.
+    <b>Vault files are encrypted in your browser (AES-GCM) before upload</b> — the key comes from your passphrase and is never stored;
+    if you forget the passphrase, those files cannot be recovered. (Vault files uploaded with the old V1 PIN are not encrypted.)
   </footer>
 </section>
+
+<!-- ================= PLAYER ================= -->
+<div id="playerOverlay" class="hidden">
+  <div class="player-top">
+    <button class="icon-btn" id="playerPrev" title="Previous">⏮</button>
+    <div class="player-name" id="playerName"></div>
+    <button class="icon-btn" id="playerNext" title="Next">⏭</button>
+    <button class="icon-btn" id="playerClose" title="Close">✕</button>
+  </div>
+  <div class="player-body" id="playerBody"></div>
+</div>
 
 <div id="dropOverlay" class="hidden">⬆ Drop files to upload them to your Telegram cloud</div>
 <div id="modalRoot"></div>
